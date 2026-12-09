@@ -15,6 +15,7 @@
 import type { InitAudioOptions, StrudelPattern, StrudelRepl } from '@strudel/web';
 import { STRUDEL_FUNCTIONS, type StrudelFunctionStatus } from '../data/strudelFunctions';
 import { languageStore, t, type TKey } from '../i18n';
+import { preferPlaybackAudioSession } from '../lib/audioSession';
 import { withBase } from '../lib/paths';
 import {
   activeLocations,
@@ -468,6 +469,8 @@ function localizedError(key: TKey, params?: Record<string, string | number>): Lo
 
 /** Synchron in der User-Geste aufrufen: Context anlegen bzw. fortsetzen. */
 function unlockAudioContext(): AudioContext {
+  // iOS: sonst schweigt die App, solange der Stummschalter auf lautlos steht
+  preferPlaybackAudioSession();
   if (!audioCtx) {
     const w = window as unknown as { AudioContext?: typeof AudioContext; webkitAudioContext?: typeof AudioContext };
     const Ctor = w.AudioContext ?? w.webkitAudioContext;

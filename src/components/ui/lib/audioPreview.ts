@@ -1,4 +1,5 @@
 import { atom } from 'nanostores';
+import { preferPlaybackAudioSession } from '../../../lib/audioSession';
 import { getSampleBlob } from '../../../store/userSamples';
 
 /**
@@ -14,6 +15,7 @@ let current: AudioBufferSourceNode | null = null;
 export const previewing = atom<string | null>(null);
 
 function context(): AudioContext {
+  preferPlaybackAudioSession();
   ctx ??= new AudioContext();
   return ctx;
 }
