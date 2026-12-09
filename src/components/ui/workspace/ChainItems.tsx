@@ -1,6 +1,6 @@
 import { useRef, useState, type DragEvent, type KeyboardEvent } from 'react';
-import { getBlockDef } from '../../../blocks/catalog';
-import { blockLabel } from '../../../blocks/text';
+import { blocksOfKind, getBlockDef } from '../../../blocks/catalog';
+import { blockLabel, kindLabel } from '../../../blocks/text';
 import { t } from '../../../i18n';
 import { useT } from '../../../i18n/react';
 import { addBlock, removeBlock, selectNode, setBlockBypassed } from '../../../store/actions';
@@ -250,13 +250,16 @@ export function SourcePlaceholder({ rt, dropActive }: { rt: ResolvedTrack; dropA
   );
 }
 
-/** „+“ am Kettenende: öffnet den Baustein-Picker (Rhythmus & Effekte). */
+/**
+ * „+“ am Kettenende: öffnet den Baustein-Picker (Rhythmus & Effekte). Auf Touch-Geräten
+ * liegt darüber ein unsichtbares, echtes `<select>`, damit die native Auswahl erscheint.
+ */
 export function AddBlockButton({ rt, compact, dropActive }: { rt: ResolvedTrack; compact: boolean; dropActive: boolean }) {
   const { t } = useT();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLButtonElement>(null);
   return (
-    <>
+    <div className="relative rounded-xl has-[select:focus-visible]:outline-2 has-[select:focus-visible]:outline-offset-2 has-[select:focus-visible]:outline-accent">
       <button
         ref={ref}
         type="button"
@@ -276,6 +279,29 @@ export function AddBlockButton({ rt, compact, dropActive }: { rt: ResolvedTrack;
         <PlusIcon size={18} />
         {!compact && <span>{t('ui.workspace.addBlockShort')}</span>}
       </button>
+      <select
+        value=""
+        onChange={(e) => {
+          const type = e.target.value as BlockType;
+          if (type) selectNode(addBlock(rt.track.id, type));
+        }}
+        aria-label={t('ui.workspace.addBlock')}
+        // text-base: iOS zoomt beim Fokus in Felder unter 16 px
+        className="absolute inset-0 hidden size-full cursor-pointer appearance-none rounded-xl text-base opacity-0 focus-visible:outline-none pointer-coarse:block"
+      >
+        <option value="" disabled hidden>
+          {t('ui.workspace.addBlock')}
+        </option>
+        {(['modifier', 'effect'] as const).map((kind) => (
+          <optgroup key={kind} label={kindLabel(kind)}>
+            {blocksOfKind(kind).map((d) => (
+              <option key={d.type} value={d.type}>
+                {`${d.icon} ${blockLabel(d.type)}`}
+              </option>
+            ))}
+          </optgroup>
+        ))}
+      </select>
       <BlockPicker
         open={open}
         onClose={() => setOpen(false)}
@@ -284,6 +310,6 @@ export function AddBlockButton({ rt, compact, dropActive }: { rt: ResolvedTrack;
         title={t('ui.workspace.addBlock')}
         onPick={(type) => selectNode(addBlock(rt.track.id, type))}
       />
-    </>
+    </div>
   );
 }
