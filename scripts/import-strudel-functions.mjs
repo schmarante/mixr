@@ -115,6 +115,7 @@ const INTERNAL = new Set([
   'onTriggerTime',
   'removeUndefineds',
   'initDough',
+  'dough', // in Strudel 1.3 ersatzlos entfernt
   // Dokumentations-Artefakte (OSC-Server-Ereignisse), im Code nirgends verfügbar
   'open',
   'close',
@@ -203,7 +204,7 @@ async function main() {
     const extra = newerNames.length ? `, newerNames: [${newerNames.map(q).join(', ')}]` : '';
     return `  { name: ${q(name)}, aliases: [${aliases.map(q).join(', ')}], status: ${q(status)}${extra} },`;
   });
-  const counts = {};
+  const counts = { engine: 0, internal: 0, newer: 0, editor: 0, unsupported: 0 };
   for (const { status } of result) counts[status] = (counts[status] ?? 0) + 1;
 
   const out = `/**

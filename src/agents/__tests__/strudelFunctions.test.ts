@@ -19,9 +19,10 @@ describe('Funktionsliste von strudel.cc (src/data/strudelFunctions.ts)', () => {
 
   it('jeder Eintrag ist klassifiziert', () => {
     for (const fn of STRUDEL_FUNCTIONS) expect(STATUSES).toContain(fn.status);
-    // Jede Klasse kommt vor (sonst ist die Messung vermutlich schiefgegangen).
+    // Jede Klasse kommt vor (sonst ist die Messung vermutlich schiefgegangen) – außer „newer“:
+    // leer, solange die npm-Version auf dem Stand von strudel.cc ist.
     const counts = Object.fromEntries(STATUSES.map((s) => [s, STRUDEL_FUNCTIONS.filter((fn) => fn.status === s).length]));
-    for (const s of STATUSES) expect(counts[s], s).toBeGreaterThan(0);
+    for (const s of STATUSES) if (s !== 'newer') expect(counts[s], s).toBeGreaterThan(0);
     // Der allergrößte Teil läuft.
     expect(counts.engine! / STRUDEL_FUNCTIONS.length).toBeGreaterThan(0.8);
   });
@@ -60,8 +61,8 @@ describe('Funktionsliste von strudel.cc (src/data/strudelFunctions.ts)', () => {
     expect(lookupStrudelFunction('punchcard')).toBe('editor');
     expect(lookupStrudelFunction('writeOutputs')).toBe('internal');
     expect(lookupStrudelFunction('withHapSpan')).toBe('internal');
-    expect(lookupStrudelFunction('juxFlip')).toBe('newer');
-    expect(lookupStrudelFunction('flux')).toBe('newer');
+    expect(lookupStrudelFunction('juxFlip')).toBe('engine');
+    expect(lookupStrudelFunction('flux')).toBe('engine');
     expect(lookupStrudelFunction('osc')).toBe('unsupported');
     expect(lookupStrudelFunction('gibtsNicht')).toBeUndefined();
   });
@@ -131,7 +132,7 @@ describe('Zusatzpakete (strudelExtensions)', () => {
     const { core, evaluateStrudel } = await import('./strudelHarness');
     const xen = await import('@strudel/xen');
     await core.evalScope(xen);
-    const { query } = await evaluateStrudel('$: freq("0 12".xen("12edo"))');
+    const { query } = await evaluateStrudel('$: i("0 12").xen("12edo")');
     expect(query(0, 1).map((h) => h.value.freq)).toEqual([220, 440]);
     expect(typeof core.Pattern.prototype.tune).toBe('function');
   });

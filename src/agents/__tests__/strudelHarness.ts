@@ -27,7 +27,7 @@ async function getRepl(): Promise<Repl> {
     await core.evalScope(core, mini, tonal);
     mini.miniAllStrings();
     return core.repl({
-      defaultOutput: async () => {},
+      onSchedule: async () => {},
       getTime: () => 0,
       transpiler,
       setInterval: () => 0,

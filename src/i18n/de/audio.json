@@ -28,6 +28,7 @@
     "osc": "„{name}“ sendet OSC-Nachrichten (z. B. an SuperCollider/SuperDirt). Dafür braucht es einen lokalen OSC-Server – das geht in mixr nicht. Auf dem eigenen Rechner: strudel.cc zusammen mit der OSC-Brücke von Strudel verwenden.",
     "other": "„{name}“ wird in mixr nicht unterstützt."
   },
+  "xenNeedsI": "Bei .xen() und .tune() gehören die Tonstufen jetzt in i(…): i(\"0 2 4\").xen(\"31edo\") statt \"0 2 4\".xen(\"31edo\").freq(). Nach .xen() fällt .freq() weg, nach .tune() bleibt es.",
   "extensionNotLoaded": "Eine Erweiterung für diesen Code konnte nicht geladen werden ({pkg}) – bitte Verbindung prüfen und den Code ändern oder erneut Play drücken.",
   "invalidExpression": "Ungültiger Ausdruck im Code: {detail}",
   "codeError": "Fehler im Code: {detail}",

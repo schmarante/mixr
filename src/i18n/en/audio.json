@@ -28,6 +28,7 @@
     "osc": "“{name}” sends OSC messages (e.g. to SuperCollider/SuperDirt). That needs a local OSC server and doesn't work in mixr – on your own computer, use strudel.cc together with the Strudel OSC bridge.",
     "other": "“{name}” isn't supported in mixr."
   },
+  "xenNeedsI": "With .xen() and .tune(), the scale steps now go inside i(…): i(\"0 2 4\").xen(\"31edo\") instead of \"0 2 4\".xen(\"31edo\").freq(). Drop .freq() after .xen(), keep it after .tune().",
   "extensionNotLoaded": "An extension for this code couldn't be loaded ({pkg}) – please check your connection and change the code or press Play again.",
   "invalidExpression": "Invalid expression in the code: {detail}",
   "codeError": "Error in the code: {detail}",

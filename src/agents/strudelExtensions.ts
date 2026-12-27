@@ -44,7 +44,7 @@ export const STRUDEL_EXTENSIONS: readonly StrudelExtension[] = [
     // Mikrotonale Stimmungen: .tune("…"), .xen("…"), .tuning([…]), edo(…). ~1,2 MB (Skalen-Datenbank) → nur bei Bedarf.
     id: 'xen',
     pkg: '@strudel/xen',
-    triggers: ['xen', 'tune', 'tuning', 'edo'],
+    triggers: ['xen', 'tune', 'tuning', 'edo', 'withBase', 'ftrans', 'fTrans', 'ftranspose', 'fTranspose'],
     load: () => import('@strudel/xen'),
   },
   {
@@ -60,8 +60,7 @@ export const STRUDEL_EXTENSIONS: readonly StrudelExtension[] = [
   {
     // Gerätesensoren (Beschleunigung, Lage, Drehung) als Signale.
     // Quelle statt dist: das dist-Bundle enthält eine eigene Kopie von @strudel/core
-    // (deren Patterns kennen weder Tonal- noch Webaudio-Methoden). Der relative Import
-    // `../core/signal.mjs` wird in astro.config.mjs auf @strudel/core umgelenkt.
+    // (deren Patterns kennen weder Tonal- noch Webaudio-Methoden).
     id: 'motion',
     pkg: '@strudel/motion',
     triggers: [...MOTION_SIGNALS, 'enableMotion'],

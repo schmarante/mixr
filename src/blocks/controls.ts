@@ -1,6 +1,6 @@
 /**
  * Alle Strudel-Controls (Klang-Parameter wie `lpf`, `fmh`, `wtdepth`) der
- * installierten Version (@strudel/core 1.2.6) – als Daten, ohne Strudel zu laden.
+ * installierten Version (@strudel/core 1.3.0) – als Daten, ohne Strudel zu laden.
  *
  * Grundlage für
  *  - den Baustein „Beliebiger Parameter“ (nur bekannte Namen werden erzeugt),
@@ -76,6 +76,7 @@ const TABLE: Record<ControlGroup, readonly string[]> = {
   sound: [
     's sound',
     'n',
+    'i',
     'note',
     'bank',
     'source src',
@@ -120,10 +121,9 @@ const TABLE: Record<ControlGroup, readonly string[]> = {
     `${f}skew`,
   ]),
   fm: [
-    // FM 1 – in Strudel 1.2.6 zeigt der Alias `fmh1` (eigentlich) auf `fmi`.
-    'fmi fm fm1 fmi1 fmh1',
-    'fmh',
-    'fmenv fmenv1',
+    'fmi fm fm1 fmi1',
+    'fmh fmh1',
+    'fmenv fmenv1 fme fme1',
     'fmattack fmatt fmatt1 fmattack1',
     'fmdecay fmdec fmdec1 fmdecay1',
     'fmsustain fmsus fmsus1 fmsustain1',
@@ -133,7 +133,7 @@ const TABLE: Record<ControlGroup, readonly string[]> = {
     ...[2, 3, 4, 5, 6, 7, 8].flatMap((i) => [
       `fmi${i} fm${i}`,
       `fmh${i}`,
-      `fmenv${i}`,
+      `fmenv${i} fme${i}`,
       `fmattack${i} fmatt${i}`,
       `fmdecay${i} fmdec${i}`,
       `fmsustain${i} fmsus${i}`,
@@ -178,9 +178,9 @@ const TABLE: Record<ControlGroup, readonly string[]> = {
     'noise',
     'density',
     'pw',
-    'pwrate',
-    'pwsweep',
-    'byteBeatExpression bbexpr',
+    'pwrate pwr',
+    'pwsweep pws',
+    'byteBeatExpression bbexpr bb',
     'byteBeatStartTime bbst',
     'zzfx',
     'zrand',
@@ -194,7 +194,7 @@ const TABLE: Record<ControlGroup, readonly string[]> = {
     'zcrush',
     'zdelay',
   ],
-  sample: ['begin', 'end', 'speed', 'unit', 'cut', 'loop', 'loopBegin loopb', 'loopEnd loope', 'stretch', 'nudge'],
+  sample: ['begin', 'end', 'speed', 'unit', 'cut', 'scut stackCut', 'loop', 'loopBegin loopb', 'loopEnd loope', 'stretch', 'nudge'],
   distortion: ['distort dist', 'distortvol distvol', 'distorttype disttype', 'shape', 'crush', 'coarse'],
   modulation: [
     'tremolo trem',
@@ -221,7 +221,7 @@ const TABLE: Record<ControlGroup, readonly string[]> = {
     'delay',
     'delayfeedback delayfb dfb',
     'delaytime delayt dt',
-    'delaysync',
+    'delaysync delays ds',
     'dry',
   ],
   dynamics: [
@@ -233,7 +233,7 @@ const TABLE: Record<ControlGroup, readonly string[]> = {
     'duckorbit duck',
     'duckdepth',
     'duckonset duckons',
-    'duckattack duckatt',
+    'duckattack duckatt datt',
     'transient',
   ],
   voicing: ['chord', 'dictionary dict', 'anchor', 'offset', 'octaves', 'mode'],
@@ -263,7 +263,6 @@ const TABLE: Record<ControlGroup, readonly string[]> = {
     'hold',
     'accelerate',
     'chorus',
-    'delayspeed',
     'lock',
     'fadeTime fadeOutTime',
     'fadeInTime',

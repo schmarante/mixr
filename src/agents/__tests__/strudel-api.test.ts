@@ -32,7 +32,7 @@ describe('Strudel-API der installierten Version', () => {
     expect(GLOBALS.filter((name) => g[name] === undefined)).toEqual([]);
   });
 
-  it('dokumentierte Abweichungen: kein .up() in 1.2.x (→ transpose/speed)', () => {
+  it('dokumentierte Abweichungen: kein .up() in 1.3.x (→ transpose/speed)', () => {
     expect(core.Pattern.prototype.up).toBeUndefined();
   });
 

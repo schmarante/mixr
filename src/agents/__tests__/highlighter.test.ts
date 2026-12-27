@@ -22,7 +22,7 @@ async function makeRepl() {
   const evals: Array<{ code: string; meta: { miniLocations?: Array<[number, number]> } }> = [];
   const errors: unknown[] = [];
   const repl = core.repl({
-    defaultOutput: async () => {},
+    onSchedule: async () => {},
     getTime: () => 0,
     transpiler,
     setInterval: () => 0,

@@ -9,8 +9,8 @@ import { compressSequence, drumRow, heldNoteSequence, noteToken } from './sequen
 /**
  * Übersetzung einzelner Blöcke in Strudel-Code.
  *
- * Alle Funktionsnamen sind gegen die installierte Strudel-Version (1.2.6,
- * superdough 1.3.0) geprüft – siehe src/agents/__tests__/strudel-api.test.ts und
+ * Alle Funktionsnamen sind gegen die installierte Strudel-Version (1.3.0,
+ * superdough 1.4.0) geprüft – siehe src/agents/__tests__/strudel-api.test.ts und
  * compiler-coverage.test.ts (`covers` im Katalog).
  */
 

@@ -1,5 +1,5 @@
 /**
- * Minimale Typdeklarationen für @strudel/web 1.3 (das Paket liefert keine eigenen Typen).
+ * Minimale Typdeklarationen für @strudel/web 1.4 (das Paket liefert keine eigenen Typen).
  * Enthält nur das, was der AudioAgent tatsächlich nutzt.
  *
  * Der AudioAgent lädt `@strudel/web/web.mjs` (die Quelle, die core/mini/tonal/webaudio als

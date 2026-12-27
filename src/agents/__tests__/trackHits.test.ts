@@ -58,7 +58,7 @@ describe('trackHitsBetween', () => {
     await core.evalScope(core, mini, tonal);
     mini.miniAllStrings?.();
     const repl = core.repl({
-      defaultOutput: async () => {},
+      onSchedule: async () => {},
       getTime: () => 0,
       transpiler,
       setInterval: () => 0,

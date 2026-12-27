@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const OUT = `${ROOT}src/data/strudelSignatures.ts`;
-const PACKAGES = ['core', 'mini', 'tonal', 'webaudio', 'xen', 'midi', 'motion', 'csound'].map((p) => `${ROOT}node_modules/@strudel/${p}`);
+const PACKAGES = ['pattern', 'core', 'mini', 'edo', 'tonal', 'webaudio', 'xen', 'midi', 'motion', 'csound'].map((p) => `${ROOT}node_modules/@strudel/${p}`);
 PACKAGES.push(`${ROOT}node_modules/superdough`);
 
 const MAX_DOC = 160;

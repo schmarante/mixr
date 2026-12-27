@@ -34,7 +34,7 @@ import {
   type PlaybackState,
   type TrackHit,
 } from '../store/agentBus';
-import { neededExtensions, type ExtensionId } from './strudelExtensions';
+import { codeIdentifiers, neededExtensions, type ExtensionId } from './strudelExtensions';
 import { trackBlocksOf, trackHitsBetween, type TrackBlock } from './trackHits';
 
 type StrudelWeb = typeof import('@strudel/web');
@@ -248,6 +248,21 @@ function describeMissingName(name: string): string | null {
   return null;
 }
 
+/**
+ * Alte Schreibweise von `.xen()`/`.tune()`: Seit @strudel/xen 1.3 stehen die Tonstufen im Control `i`.
+ * Ohne `i(…)` meldet Strudel das nur bei nackten Zahlen verständlich; bei `n(…)` kommt ein
+ * Zahlenfehler ("undefined" bei xen, "NaN" bei tune), der erst mit Blick in den Code eindeutig ist.
+ * Ein übrig gebliebenes `.freq()` nach `.xen()` verschachtelt die Frequenz → "non-finite" beim Abspielen.
+ */
+function isOldXenSpelling(message: string, code?: string): boolean {
+  if (/^Expected hap to have control 'i' set/.test(message)) return true;
+  const numeral = /^cannot parse as numeral: "(undefined|NaN)"/.test(message);
+  const nonFinite = /value is non-finite/.test(message);
+  if (!code || (!numeral && !nonFinite)) return false;
+  const ids = codeIdentifiers(code);
+  return numeral ? ids.has('xen') || ids.has('tune') : ids.has('xen') && ids.has('freq');
+}
+
 function describeSound(sound: string): string {
   const sep = sound.indexOf('_');
   if (sep > 0) {
@@ -260,7 +275,7 @@ function describeSound(sound: string): string {
 
 /**
  * Übersetzt Evaluations-/Laufzeitfehler von Strudel in eine lesbare Meldung (aktuelle Sprache).
- * `code` (optional) erlaubt, Syntaxfehler einer Spur zuzuordnen.
+ * `code` (optional) erlaubt, Syntaxfehler einer Spur und mehrdeutige Meldungen einer Funktion zuzuordnen.
  */
 export function describeError(err: unknown, code?: string): string {
   const message = rawMessage(err).trim();
@@ -295,6 +310,8 @@ export function describeError(err: unknown, code?: string): string {
 
   const notFunction = /([\w$]+) is not a function/.exec(message);
   if (notFunction?.[1]) return describeMissingName(notFunction[1]) ?? t('audio.notAFunction', { name: notFunction[1] });
+
+  if (isOldXenSpelling(message, code)) return t('audio.xenNeedsI');
 
   if (/Cannot read propert|undefined is not an object|is not an object/.test(message)) {
     return t('audio.invalidExpression', { detail: message });
@@ -526,7 +543,8 @@ function probePattern(pattern: StrudelPattern): StrudelPattern {
   const { scheduler } = eng.repl;
   const begin = Math.max(0, scheduler.now());
   const { State, TimeSpan } = eng.mod;
-  pattern.query(new State(new TimeSpan(begin, begin + 1), { _cps: scheduler.cps }));
+  // propagateExceptions: sonst fängt stack() Fehler einzelner Spuren selbst ab (seit core 1.3) und die Spur verstummt nur
+  pattern.query(new State(new TimeSpan(begin, begin + 1), { _cps: scheduler.cps, propagateExceptions: true }));
   return pattern;
 }
 
@@ -561,11 +579,12 @@ async function createEngine(ctx: AudioContext): Promise<Engine> {
   // Quelle statt Komplett-Bundle: core/mini/tonal/webaudio kommen so als eigene Module –
   // dieselbe Instanz, die auch die Zusatzpakete (xen, midi …) importieren.
   const mod: StrudelWeb = await import('@strudel/web/web.mjs');
-  // Vor allem anderen: superdough soll unseren (bereits entsperrten) Context benutzen.
-  mod.setAudioContext(ctx);
   // Registriert den Erst-Klick-Listener von superdough mit unseren Optionen (wird gecacht);
   // initStrudel() ruft ihn erneut auf und bekommt dann denselben Promise.
   void mod.initAudioOnFirstClick(AUDIO_OPTIONS);
+  // `audioContext` gibt superdough unseren (bereits entsperrten) Context. NICHT zusätzlich per
+  // setAudioContext() setzen: das schließt seit superdough 1.4 den bisherigen Context – auch
+  // wenn es derselbe ist – und alles bliebe stumm.
   const replPromise = mod.initStrudel({
     audioContext: ctx,
     onEvalError,

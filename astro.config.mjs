@@ -57,19 +57,8 @@ export default defineConfig({
       : {},
 
     plugins: [tailwindcss()],
-    resolve: {
-      alias: [
-        // @strudel/motion wird aus der Quelle geladen (src/agents/strudelExtensions.ts); sie
-        // importiert `signal` relativ aus dem Monorepo („../core/signal.mjs“). Umgelenkt auf das
-        // Paket @strudel/core, damit es bei einer einzigen core-Instanz bleibt.
-        { find: /^\.\.\/core\/signal\.mjs$/, replacement: '@strudel/core' },
-      ],
-    },
     optimizeDeps: {
-      // Dev: Der Dep-Optimizer wendet den Alias oben nicht auf relative Importe an – motion
-      // deshalb nicht vorbündeln; @strudel/core als eigener Einstieg teilt sich dann den
-      // core-Chunk mit @strudel/web/web.mjs.
-      exclude: ['@strudel/motion'],
+      // eigener Einstieg, damit @strudel/web/web.mjs und die Zusatzpakete einen core-Chunk teilen
       include: ['@strudel/core'],
     },
   },

@@ -36,7 +36,7 @@ async function makeRepl() {
   mini.miniAllStrings?.();
   const errors: unknown[] = [];
   const repl = core.repl({
-    defaultOutput: async () => {},
+    onSchedule: async () => {},
     getTime: () => 0,
     transpiler,
     setInterval: () => 0,
@@ -129,15 +129,7 @@ describe('describeError', () => {
     expect(describeError('')).toBe('Unknown error in the code.');
   });
 
-  it('Funktionen aus einer neueren Strudel-Version bzw. bewusst nicht unterstützte', () => {
-    expect(describeError(new TypeError('s(...).juxFlip is not a function'))).toBe(
-      '„juxFlip“ gibt es erst in einer neueren Strudel-Version als der, die mixr nutzt – auf strudel.cc läuft es bereits.',
-    );
-    // Alias einer neuen Funktion
-    expect(describeError(new TypeError('s(...).flux is not a function'))).toMatch(/^„flux“ gibt es erst in einer neueren/);
-    // Neue Schreibweise einer bei uns vorhandenen Funktion (stackCentre läuft, stackCenter noch nicht)
-    expect(describeError(new ReferenceError('stackCenter is not defined'))).toMatch(/^„stackCenter“ gibt es erst/);
-    expect(describeError(new ReferenceError('edoScale is not defined'))).toMatch(/^„edoScale“ gibt es erst/);
+  it('bewusst nicht unterstützte Funktionen', () => {
     expect(describeError(new TypeError('s(...).osc is not a function'))).toMatch(/^„osc“ sendet OSC-Nachrichten .*lokalen OSC-Server/);
     // Unbekanntes bleibt beim Tippfehler-Hinweis
     expect(describeError(new TypeError('s(...).juxFlop is not a function'))).toBe(
@@ -145,9 +137,6 @@ describe('describeError', () => {
     );
 
     languageStore.set('en');
-    expect(describeError(new TypeError('s(...).juxFlip is not a function'))).toBe(
-      '“juxFlip” only exists in a newer Strudel version than the one mixr uses – it already works on strudel.cc.',
-    );
     expect(describeError(new TypeError('s(...).osc is not a function'))).toMatch(/^“osc” sends OSC messages .*local OSC server/);
   });
 
@@ -203,13 +192,51 @@ describe('Integration mit dem echten Strudel-Transpiler/REPL (ohne Audio)', () =
     );
   });
 
-  it('meldet neuere Funktionen aus echten Evaluationsfehlern', async () => {
+  it('meldet nicht unterstützte Funktionen aus echten Evaluationsfehlern', async () => {
     const { repl, errors } = await makeRepl();
-    await repl.evaluate('$: s("bd").juxFlip(rev)', false);
+    await repl.evaluate('$: s("bd").juxFlip(rev)', false); // seit Strudel 1.3 dabei
+    expect(errors).toHaveLength(0);
     await repl.evaluate('$: s("bd").osc()', false);
-    expect(errors).toHaveLength(2);
-    expect(describeError(errors[0])).toMatch(/^„juxFlip“ gibt es erst in einer neueren Strudel-Version/);
-    expect(describeError(errors[1])).toMatch(/^„osc“ sendet OSC-Nachrichten/);
+    expect(errors).toHaveLength(1);
+    expect(describeError(errors[0])).toMatch(/^„osc“ sendet OSC-Nachrichten/);
+  });
+
+  it('erklärt die neue Schreibweise von .xen()/.tune()', async () => {
+    const core: any = await import('@strudel/core');
+    await core.evalScope(import('@strudel/xen'));
+    const { repl } = await makeRepl();
+    const messageFor = async (code: string): Promise<string | null> => {
+      const pat = await repl.evaluate(code, false);
+      try {
+        // wie probePattern() im AudioAgent
+        pat.query(new core.State(new core.TimeSpan(0, 1), { _cps: 0.5, propagateExceptions: true }));
+        return null;
+      } catch (err) {
+        return describeError(err, code);
+      }
+    };
+    for (const code of [
+      '$: "0 8 18".xen("31edo").freq()',
+      '$: n("0 8 18").xen("31edo")',
+      '$: "0 2 4".tune("hexany15").mul(220).freq()',
+      '$: n("0 2 4").tune("hexany15").mul(220).freq()',
+    ]) {
+      expect(await messageFor(code), code).toMatch(/^Bei \.xen\(\) und \.tune\(\) gehören die Tonstufen jetzt in i\(…\)/);
+    }
+    expect(await messageFor('$: i("0 8 18").xen("31edo")')).toBeNull();
+    expect(await messageFor('$: i("0 2 4").tune("hexany15").mul(220).freq()')).toBeNull();
+
+    // Derselbe Zahlenfehler ohne xen/tune im Code (auch nicht in Strings) bleibt allgemein
+    const numeral = new Error('cannot parse as numeral: "undefined"');
+    expect(describeError(numeral, '$: s("xen tune")')).toMatch(/^Fehler im Code: /);
+
+    // Übrig gebliebenes .freq() nach .xen(): scheitert erst beim Abspielen im Browser
+    const nonFinite = new Error("Failed to set the 'value' property on 'AudioParam': The provided float value is non-finite.");
+    expect(describeError(nonFinite, '$: i("0 8").xen("31edo").freq()')).toMatch(/fällt \.freq\(\) weg/);
+    expect(describeError(nonFinite, '$: i("0 8").xen("31edo")')).toMatch(/^Fehler im Code: /);
+
+    languageStore.set('en');
+    expect(await messageFor('$: n("0 8 18").xen("31edo")')).toMatch(/^With \.xen\(\) and \.tune\(\)/);
   });
 
   it('übersetzt Mini-Notation-Fehler', async () => {
@@ -225,7 +252,7 @@ describe('Integration mit dem echten Strudel-Transpiler/REPL (ohne Audio)', () =
     const make = (probe: boolean) => {
       const errors: unknown[] = [];
       const repl = core.repl({
-        defaultOutput: async () => {},
+        onSchedule: async () => {},
         getTime: () => 0,
         transpiler,
         setInterval: () => 0,
@@ -234,7 +261,7 @@ describe('Integration mit dem echten Strudel-Transpiler/REPL (ohne Audio)', () =
         // wie probePattern() im AudioAgent
         ...(probe && {
           editPattern: (p: any) => {
-            p.query(new core.State(new core.TimeSpan(0, 1), { _cps: 0.5 }));
+            p.query(new core.State(new core.TimeSpan(0, 1), { _cps: 0.5, propagateExceptions: true }));
             return p;
           },
         }),
