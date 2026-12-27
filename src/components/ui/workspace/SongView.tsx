@@ -25,7 +25,7 @@ import { SongPlayBar } from './SongPlayBar';
 
 /** Pixel pro Takt und Mindestbreite eines Abschnitts. */
 const PX_PER_CYCLE = 18;
-const MIN_WIDTH = 150;
+const MIN_WIDTH = 172;
 /** Breite der Spurnamen-Spalte (fest, damit die Positionslinie ohne Messen passt); schmaler auf dem Handy. */
 const NAME_WIDTH_WIDE = 152;
 const NAME_WIDTH_NARROW = 108;

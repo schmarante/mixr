@@ -3,6 +3,7 @@ import { ABOUT, CREDITS } from '../../../data/credits';
 import { LANGUAGES, LANGUAGE_NAMES, isLanguage, setLanguage } from '../../../i18n';
 import { withBase } from '../../../lib/paths';
 import { useT } from '../../../i18n/react';
+import { useBackdropClose } from '../hooks/useBackdropClose';
 import { LogoMark } from '../Logo';
 import { SelectBox } from '../primitives/Controls';
 import { IconButton } from '../primitives/IconButton';
@@ -38,15 +39,14 @@ export function AboutDialog({ open, onClose }: { open: boolean; onClose: () => v
     if (!open && d.open) d.close();
   }, [open]);
 
+  const backdrop = useBackdropClose(onClose);
   return (
     <dialog
       ref={ref}
       aria-labelledby="about-title"
       onClose={onClose}
       onCancel={onClose}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+      {...backdrop}
       className="m-auto max-h-[min(88dvh,52rem)] w-[min(40rem,calc(100vw-2rem))] overflow-hidden rounded-3xl border border-line-strong bg-panel-solid p-0 text-fg shadow-2xl shadow-black/70 backdrop:bg-black/60 open:motion-safe:animate-slide-up"
     >
       {open && (

@@ -70,7 +70,7 @@ export function Popover({
     const anchor = anchorRef.current;
     const focusTarget =
       initialFocusRef?.current ??
-      ref.current?.querySelector<HTMLElement>('input, button, [href], select, textarea, [tabindex]:not([tabindex="-1"])');
+      ref.current?.querySelector<HTMLElement>('input, button:not(:disabled), [href], select, textarea, [tabindex]:not([tabindex="-1"])');
     focusTarget?.focus({ preventScroll: true });
 
     const onKey = (e: KeyboardEvent) => {

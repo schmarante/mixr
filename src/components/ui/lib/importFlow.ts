@@ -137,13 +137,15 @@ export interface ToastState {
   text: string;
   /** Rückgängig-Knopf anbieten. */
   undo: boolean;
+  /** Etwas hat nicht geklappt → Warnsymbol statt Häkchen. */
+  warn: boolean;
 }
 
 export const toast = atom<ToastState | null>(null);
 let toastId = 0;
 
-export function showToast(text: string, opts: { undo?: boolean } = {}): void {
-  toast.set({ id: ++toastId, text, undo: opts.undo === true });
+export function showToast(text: string, opts: { undo?: boolean; warn?: boolean } = {}): void {
+  toast.set({ id: ++toastId, text, undo: opts.undo === true, warn: opts.warn === true });
 }
 
 export function dismissToast(): void {

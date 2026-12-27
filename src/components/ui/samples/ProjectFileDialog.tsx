@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { useT } from '../../../i18n/react';
 import { resolvedTracks } from '../../../store/agentBus';
 import { resolveTracks } from '../../../store/selectors';
+import { useBackdropClose } from '../hooks/useBackdropClose';
 import { cx } from '../lib/cx';
 import { modKey } from '../lib/platform';
 import { trackColor } from '../lib/trackColors';
@@ -37,15 +38,14 @@ export function ProjectFileDialog() {
   const slots = pending?.project.settings.samples ?? [];
   const sections = pending?.project.ast.arrangement?.sections.length ?? 0;
 
+  const backdrop = useBackdropClose(close);
   return (
     <dialog
       ref={ref}
       aria-labelledby="project-file-title"
       onClose={close}
       onCancel={close}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) close();
-      }}
+      {...backdrop}
       className="m-auto max-h-[min(88dvh,44rem)] w-[min(34rem,calc(100vw-1.5rem))] overflow-hidden rounded-3xl border border-line-strong bg-panel-solid p-0 text-fg shadow-2xl shadow-black/70 backdrop:bg-black/60 open:motion-safe:animate-slide-up"
     >
       {pending && (

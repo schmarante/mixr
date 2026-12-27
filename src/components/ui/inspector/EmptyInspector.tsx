@@ -31,7 +31,7 @@ export function EmptyInspector() {
           </li>
         ))}
       </ol>
-      <dl className="hidden shrink-0 grid-cols-[auto_auto] items-center gap-x-3 gap-y-1.5 text-xs text-muted md:grid">
+      <dl className="hidden shrink-0 grid-cols-[repeat(4,auto)] items-center justify-start gap-x-3 gap-y-1.5 text-xs text-muted md:grid lg:grid-cols-[auto_auto]">
         <dt><Kbd>{t('common.keys.space')}</Kbd></dt>
         <dd>{t('ui.emptyInspector.shortcutPlay')}</dd>
         <dt><Kbd>{mod}+Z</Kbd></dt>

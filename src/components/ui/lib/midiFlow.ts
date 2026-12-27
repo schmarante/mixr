@@ -45,12 +45,12 @@ export async function openMidiFile(file: File): Promise<void> {
     try {
       pendingMidi.set({ name: file.name, result: importMidi(bytes) });
     } catch (err) {
-      if (err instanceof MidiImportError) showToast(t(err.messageKey, err.params));
+      if (err instanceof MidiImportError) showToast(t(err.messageKey, err.params), { warn: true });
       else throw err;
     }
   } catch (err) {
     console.warn('[midi] import failed', err);
-    showToast(t('midi.error.unreadable'));
+    showToast(t('midi.error.unreadable'), { warn: true });
   }
 }
 

@@ -1,11 +1,11 @@
 import { useStore } from '@nanostores/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useT } from '../../../i18n/react';
 import { dismissToast, toast, undoFromToast } from '../lib/importFlow';
 import { modKey } from '../lib/platform';
 import { IconButton } from '../primitives/IconButton';
-import { CheckIcon, CloseIcon, UndoIcon } from '../primitives/Icons';
+import { CheckIcon, CloseIcon, UndoIcon, WarningIcon } from '../primitives/Icons';
 
 const VISIBLE_MS = 6000;
 
@@ -29,13 +29,24 @@ export function Toast() {
     return () => clearTimeout(timer);
   }, [current, paused]);
 
+  // In die oberste Ebene heben – sonst läge die Meldung hinter einem offenen <dialog>
+  const layerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = layerRef.current;
+    if (currentId === undefined || typeof el?.showPopover !== 'function') return;
+    el.showPopover();
+    return () => el.hidePopover();
+  }, [currentId]);
+
   if (typeof document === 'undefined') return null;
 
   return createPortal(
     <div
+      ref={layerRef}
+      popover="manual"
       role="status"
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-4 sm:bottom-6"
+      className="pointer-events-none fixed inset-x-0 top-auto bottom-4 z-50 m-0 flex w-full justify-center overflow-visible border-0 bg-transparent p-0 px-4 sm:bottom-6"
     >
       {current && (
         <div
@@ -46,7 +57,11 @@ export function Toast() {
           onBlur={() => setPaused(false)}
           className="pointer-events-auto flex max-w-full items-center gap-3 rounded-2xl border border-line-strong bg-raised-solid py-2 pr-2 pl-3.5 text-sm text-fg shadow-2xl shadow-black/60 motion-safe:animate-slide-up"
         >
-          <CheckIcon size={16} className="shrink-0 text-ok" />
+          {current.warn ? (
+            <WarningIcon size={16} className="shrink-0 text-warn" />
+          ) : (
+            <CheckIcon size={16} className="shrink-0 text-ok" />
+          )}
           <span className="min-w-0">{current.text}</span>
           {current.undo && (
             <button

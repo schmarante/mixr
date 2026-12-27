@@ -8,7 +8,7 @@ import { ensureClientBoot } from './lib/boot';
 import { cx } from './lib/cx';
 import { rich } from './lib/rich';
 import { TOKEN_CLASSES, tokenizeLines } from './lib/highlight';
-import { openImport } from './lib/importFlow';
+import { openImport, showToast } from './lib/importFlow';
 import { modKey } from './lib/platform';
 import { strudelUrl } from './lib/strudelLink';
 import { requestPlay, requestStop } from './lib/transport';
@@ -179,7 +179,10 @@ function CodeModeBanner() {
         type="button"
         onClick={() => live.backToBlocks()}
         title={t('ui.code.codeMode.backTooltip')}
-        className="ml-6.5 flex h-8 w-fit items-center gap-1.5 rounded-lg bg-card px-3 text-sm text-fg ring-1 ring-line transition-colors hover:bg-raised"
+        className={cx(
+          'flex h-8 w-fit items-center gap-1.5 rounded-lg bg-card px-3 text-sm text-fg ring-1 ring-line transition-colors hover:bg-raised',
+          detail && 'ml-6.5', // unter dem Text statt unter dem Symbol
+        )}
       >
         <ResetIcon size={14} />
         {t('ui.code.codeMode.back')}
@@ -256,6 +259,7 @@ export default function CodeMonitor() {
       setCopied(true);
     } catch {
       // Zwischenablage nicht verfügbar (z. B. ohne HTTPS) – Code bleibt markierbar
+      showToast(t('ui.code.copyFailed'), { warn: true });
     }
   };
 
@@ -275,6 +279,14 @@ export default function CodeMonitor() {
       <aside
         id="code-monitor"
         aria-label={t('ui.code.panelLabel')}
+        onKeyDown={(e) => {
+          // Als Bottom-Sheet (unter lg) verdeckt das Panel alles – Esc schließt es wie einen Dialog.
+          // Der Editor meldet Esc als erledigt, wenn er damit z. B. Vorschläge schließt.
+          if (e.key !== 'Escape' || e.defaultPrevented || !window.matchMedia('(max-width: 1023px)').matches) return;
+          e.preventDefault();
+          e.stopPropagation();
+          close();
+        }}
         className={cx(
           'glass flex min-h-0 flex-col lg:relative border-line-strong bg-panel motion-safe:animate-fade-in',
           'max-lg:bg-panel-solid max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:h-[72dvh] max-lg:rounded-t-3xl max-lg:border-t max-lg:shadow-2xl max-lg:shadow-black',

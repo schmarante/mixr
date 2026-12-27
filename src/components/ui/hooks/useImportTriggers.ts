@@ -20,17 +20,17 @@ function hasFiles(e: DragEvent): boolean {
 /** Liest eine abgelegte/gewählte Datei und öffnet damit den Import-Dialog. */
 export async function importFromFile(file: File): Promise<void> {
   if (!isImportFileName(file.name)) {
-    showToast(t('ui.import.fileWrongType', { name: file.name }));
+    showToast(t('ui.import.fileWrongType', { name: file.name }), { warn: true });
     return;
   }
   if (file.size > IMPORT_MAX_BYTES) {
-    showToast(t('ui.import.fileTooLarge', { name: file.name }));
+    showToast(t('ui.import.fileTooLarge', { name: file.name }), { warn: true });
     return;
   }
   try {
     openImport(await file.text(), file.name);
   } catch {
-    showToast(t('ui.import.fileUnreadable', { name: file.name }));
+    showToast(t('ui.import.fileUnreadable', { name: file.name }), { warn: true });
   }
 }
 

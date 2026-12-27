@@ -130,7 +130,7 @@ function samplesToast(res: { slots: string[]; relinked: number; skipped: number 
   if (res.slots.length > 0) parts.push(t('ui.samples.toast.added', { count: res.slots.length, names: res.slots.slice(0, 3).join(', ') }));
   if (res.relinked > 0) parts.push(t('ui.samples.toast.relinked', { count: res.relinked }));
   if (res.skipped > 0) parts.push(t('ui.samples.toast.skipped', { count: res.skipped }));
-  if (parts.length > 0) showToast(parts.join(' · '), { undo: res.slots.length > 0 });
+  if (parts.length > 0) showToast(parts.join(' · '), { undo: res.slots.length > 0, warn: res.slots.length === 0 && res.relinked === 0 });
 }
 
 /**
@@ -162,7 +162,7 @@ export async function handleIncomingFiles(files: DroppedFile[], targetSlotId?: s
         blob: new Blob([e.data as BlobPart]),
       }));
       if (audio.length === 0) {
-        showToast(t('ui.projectFile.errors.emptyZip'));
+        showToast(t('ui.projectFile.errors.emptyZip'), { warn: true });
         return;
       }
       samplesToast(await importSampleFiles(audio, targetSlotId));
@@ -201,12 +201,12 @@ export async function handleIncomingFiles(files: DroppedFile[], targetSlotId?: s
       await importFromFile(code.file);
       return;
     }
-    showToast(t('ui.projectFile.errors.unknownFile', { name: files[0]!.file.name }));
+    showToast(t('ui.projectFile.errors.unknownFile', { name: files[0]!.file.name }), { warn: true });
   } catch (err) {
-    if (err instanceof ProjectFileError) showToast(t(err.messageKey));
+    if (err instanceof ProjectFileError) showToast(t(err.messageKey), { warn: true });
     else {
       console.warn('[files] import failed', err);
-      showToast(t('ui.projectFile.errors.unreadable'));
+      showToast(t('ui.projectFile.errors.unreadable'), { warn: true });
     }
   }
 }
@@ -261,7 +261,7 @@ export async function downloadProject(): Promise<void> {
     );
   } catch (err) {
     console.warn('[files] export failed', err);
-    showToast(t('ui.projectFile.errors.exportFailed'));
+    showToast(t('ui.projectFile.errors.exportFailed'), { warn: true });
   }
 }
 

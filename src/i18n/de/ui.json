@@ -204,6 +204,7 @@
     "closeBackdrop": "Code-Ansicht schließen",
     "copy": "Kopieren",
     "copied": "Kopiert",
+    "copyFailed": "Kopieren nicht möglich – bitte den Code markieren und von Hand kopieren.",
     "openInStrudel": "In Strudel öffnen",
     "empty": "Noch kein Code – füge eine Spur hinzu oder tippe einfach Strudel-Code hier ein.",
     "footer": "Jeder Baustein wird zu einer Funktion wie {example}. Bearbeite den Code direkt hier – oder öffne ihn in Strudel.",

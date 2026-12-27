@@ -63,37 +63,49 @@ export function BeatDots() {
   );
 }
 
-/** Dezenter Engine-Status: „Lade Sounds…“ bzw. ruhiger Hinweis bei Problemen. */
-export function EngineStatus() {
+/** Aktuelle Probleme (Engine-Fehler + Compiler-Hinweise): Anzahl und Text des wichtigsten. */
+export function useProblems(): { count: number; text: string } {
   const { t } = useT();
   const { status, error } = useStore(playbackState);
   const diagnostics = useStore(compileState).diagnostics;
+  const count = diagnostics.length + (error || status === 'error' ? 1 : 0);
+  const text = error ?? (status === 'error' ? t('ui.transport.engineFailed') : diagnostics[0]?.message ?? '');
+  return { count, text: text.length > 70 ? `${text.slice(0, 69)}…` : text };
+}
+
+/**
+ * Dezenter Engine-Status: „Lade Sounds…“ bzw. ruhiger Hinweis bei Problemen. Neben den Taktpunkten
+ * ist erst ab 1400px Platz – darunter reichen der Ladekreis am Play-Button und der Warnpunkt am
+ * Code-Knopf (TopBar), hier bleibt nur der Text für Screenreader.
+ */
+export function EngineStatus() {
+  const { t } = useT();
+  const { status } = useStore(playbackState);
+  const { count, text } = useProblems();
 
   if (status === 'loading') {
     return (
-      <span role="status" className="flex items-center gap-2 text-xs text-muted">
+      <span role="status" className="sr-only items-center gap-2 text-xs text-muted min-[1400px]:not-sr-only min-[1400px]:flex">
         <span className="size-1.5 rounded-full bg-accent motion-safe:animate-pulse-soft" aria-hidden="true" />
-        {/* auf schmalen Bildschirmen reicht der Ladekreis am Play-Button */}
-        <span className="sr-only md:not-sr-only">{t('ui.transport.loadingSounds')}</span>
+        {t('ui.transport.loadingSounds')}
       </span>
     );
   }
 
-  const problems = diagnostics.length + (error || status === 'error' ? 1 : 0);
-  if (problems === 0) return <span role="status" className="sr-only" />;
+  if (count === 0) return <span role="status" className="sr-only" />;
 
-  const text = error ?? (status === 'error' ? t('ui.transport.engineFailed') : diagnostics[0]?.message ?? '');
   return (
     <span role="status" className="relative inline-flex">
+      <span className="sr-only min-[1400px]:hidden">{text}</span>
       <button
         type="button"
         onClick={() => uiState.setKey('codePanelOpen', true)}
-        className="peer flex items-center gap-1.5 rounded-full bg-warn-soft px-2.5 py-1 text-xs font-medium text-warn transition-colors hover:bg-warn/20"
+        className="peer hidden items-center gap-1.5 rounded-full bg-warn-soft px-2.5 py-1 text-xs font-medium text-warn transition-colors hover:bg-warn/20 min-[1400px]:flex"
       >
         <WarningIcon size={13} />
-        <span className="hidden sm:inline">{t('ui.transport.notices', { count: problems })}</span>
+        {t('ui.transport.notices', { count })}
       </button>
-      <PeerTooltip text={text.length > 70 ? `${text.slice(0, 69)}…` : text} />
+      <PeerTooltip text={text} />
     </span>
   );
 }

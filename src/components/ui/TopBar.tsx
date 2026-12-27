@@ -6,6 +6,7 @@ import { uiState } from '../../store/agentBus';
 import { historyState, redo, undo } from '../../store/actions';
 import { useT } from '../../i18n/react';
 import { useGlobalShortcuts } from './hooks/useGlobalShortcuts';
+import { useMediaQuery } from './hooks/useMediaQuery';
 import { useImportTriggers } from './hooks/useImportTriggers';
 import { DropOverlay } from './import/DropOverlay';
 import { MidiDialogs } from './midi/MidiDialogs';
@@ -28,7 +29,7 @@ import { Toast } from './shared/Toast';
 import { AboutDialog } from './topbar/AboutDialog';
 import { BpmControl } from './topbar/BpmControl';
 import { TemplatesDialog } from './topbar/TemplatesDialog';
-import { BeatDots, EngineStatus, PlayButton } from './topbar/Transport';
+import { BeatDots, EngineStatus, PlayButton, useProblems } from './topbar/Transport';
 
 ensureClientBoot();
 
@@ -45,9 +46,12 @@ export default function TopBar() {
   const codeOpen = useStore(uiState).codePanelOpen;
   const visualizerOn = useStore(visualizerEnabled);
   const vizMode = useStore(visualizerMode);
+  const problems = useProblems();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const mod = modKey();
+  // unter sm fehlen die Undo/Redo-Knöpfe in der Leiste (Platz) – dann stehen sie im Menü
+  const phone = useMediaQuery('(max-width: 639px)');
   const openFileRef = useRef<HTMLInputElement>(null);
   const hasTemplates = TEMPLATES.length > 0;
 
@@ -115,7 +119,7 @@ export default function TopBar() {
             onClick={() => uiState.setKey('codePanelOpen', !codeOpen)}
             aria-pressed={codeOpen}
             aria-controls="code-monitor"
-            aria-label={t('ui.topbar.codeShow')}
+            aria-label={problems.count > 0 ? `${t('ui.topbar.codeShow')} – ${t('ui.transport.notices', { count: problems.count })}` : t('ui.topbar.codeShow')}
             className={cx(
               'peer inline-flex h-9 items-center gap-2 rounded-xl px-2.5 text-sm font-medium transition-colors',
               codeOpen ? 'bg-accent-soft text-accent' : 'text-muted hover:bg-hover hover:text-fg',
@@ -124,14 +128,30 @@ export default function TopBar() {
             <CodeIcon size={17} />
             <span className="hidden lg:inline">{t('ui.topbar.code')}</span>
           </button>
-          <PeerTooltip text={codeOpen ? t('ui.topbar.codeHideTooltip') : t('ui.topbar.codeShowTooltip')} side="left" />
+          {/* Warnpunkt, solange neben den Taktpunkten kein Platz für den Hinweis-Chip ist (EngineStatus) */}
+          {problems.count > 0 && (
+            <span className="pointer-events-none absolute top-0.5 right-0.5 size-2.5 rounded-full bg-warn ring-2 ring-panel min-[1400px]:hidden" data-testid="problem-dot" aria-hidden="true" />
+          )}
+          <PeerTooltip
+            text={codeOpen ? t('ui.topbar.codeHideTooltip') : problems.count > 0 ? problems.text : t('ui.topbar.codeShowTooltip')}
+            side="left"
+          />
         </span>
-        <IconButton label={t('ui.samples.open')} onClick={() => samplesDialogOpen.set(true)} tooltip="left" hasPopup="dialog" className="hidden sm:inline-flex">
-          <WaveIcon />
-        </IconButton>
+        {/* Eigene Hülle: IconButton ist selbst inline-flex, „hidden“ käme dagegen nicht an */}
+        <span className="hidden sm:inline-flex">
+          <IconButton label={t('ui.samples.open')} onClick={() => samplesDialogOpen.set(true)} tooltip="left" hasPopup="dialog">
+            <WaveIcon />
+          </IconButton>
+        </span>
         <OverflowMenu
           label={t('ui.projectFile.menu')}
           items={[
+            ...(phone
+              ? [
+                  { id: 'undo', label: t('ui.topbar.undo'), icon: <UndoIcon size={15} />, onSelect: () => keepPreludeSelection(undo), disabled: !history.canUndo },
+                  { id: 'redo', label: t('ui.topbar.redo'), icon: <RedoIcon size={15} />, onSelect: () => keepPreludeSelection(redo), disabled: !history.canRedo },
+                ]
+              : []),
             { id: 'samples', label: t('ui.samples.open'), icon: <WaveIcon size={15} />, onSelect: () => samplesDialogOpen.set(true) },
             { id: 'open', label: t('ui.projectFile.openFile'), icon: <FolderIcon size={15} />, onSelect: () => openFileRef.current?.click() },
             { id: 'download', label: t('ui.projectFile.download'), icon: <DownloadIcon size={15} />, onSelect: () => void downloadProject() },

@@ -2,6 +2,7 @@ import { useStore } from '@nanostores/react';
 import { useEffect, useRef } from 'react';
 import { useT } from '../../../i18n/react';
 import { resolvedTracks } from '../../../store/agentBus';
+import { useBackdropClose } from '../hooks/useBackdropClose';
 import { modKey } from '../lib/platform';
 import { StartOptions } from '../shared/StartOptions';
 import { IconButton } from '../primitives/IconButton';
@@ -20,15 +21,14 @@ export function TemplatesDialog({ open, onClose, title }: { open: boolean; onClo
     if (!open && d.open) d.close();
   }, [open]);
 
+  const backdrop = useBackdropClose(onClose);
   return (
     <dialog
       ref={ref}
       aria-labelledby="templates-title"
       onClose={onClose}
       onCancel={onClose}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+      {...backdrop}
       className="m-auto max-h-[min(88dvh,52rem)] w-[min(60rem,calc(100vw-2rem))] overflow-hidden rounded-3xl border border-line-strong bg-panel-solid p-0 text-fg shadow-2xl shadow-black/70 backdrop:bg-black/60 open:motion-safe:animate-slide-up"
     >
       {open && (

@@ -88,7 +88,8 @@ export default function ParameterSidebar() {
             </IconButton>
           )}
         </div>
-        <div className="pr-10">{content}</div>
+        {/* Handy: nur die Kopfzeile weicht dem Schließen-Knopf aus, Raster nutzen die volle Breite */}
+        <div className="max-sm:[&_header]:pr-10 sm:pr-10">{content}</div>
       </div>
     </section>
   );

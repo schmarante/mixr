@@ -204,6 +204,7 @@
     "closeBackdrop": "Close code view",
     "copy": "Copy",
     "copied": "Copied",
+    "copyFailed": "Could not copy – please select the code and copy it by hand.",
     "openInStrudel": "Open in Strudel",
     "empty": "No code yet – add a track, or simply type Strudel code here.",
     "footer": "Every block becomes a function like {example}. Edit the code right here – or open it in Strudel.",

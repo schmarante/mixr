@@ -59,7 +59,7 @@ export function SongPlayBar({ arr, compact = false }: { arr: Arrangement; compac
   };
 
   const segments = (
-    <div className={cx('flex min-w-0 flex-1 gap-1', compact ? 'h-8' : 'h-9')} role="group" aria-label={t('ui.songBar.sections')}>
+    <div className={cx('flex min-w-0 gap-1', compact ? 'h-8 flex-1' : 'h-9 shrink-0')} role="group" aria-label={t('ui.songBar.sections')}>
       {sections.map((s, i) => {
         const isCurrent = i === current;
         const isStart = !looping && i === start && start > 0;

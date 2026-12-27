@@ -2,6 +2,7 @@ import { useStore } from '@nanostores/react';
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useT } from '../../../i18n/react';
 import { resolvedTracks } from '../../../store/agentBus';
+import { useBackdropClose } from '../hooks/useBackdropClose';
 import { ImportPreview } from '../import/ImportPreview';
 import { applyPendingMidi, audibleTrackCount, downloadMidi, midiExportOpen, pendingMidi, suggestBars } from '../lib/midiFlow';
 import { modKey } from '../lib/platform';
@@ -36,15 +37,14 @@ function Dialog({
     }
     if (!open && d.open) d.close();
   }, [open, initialFocus]);
+  const backdrop = useBackdropClose(onClose);
   return (
     <dialog
       ref={ref}
       aria-labelledby={labelledBy}
       onClose={onClose}
       onCancel={onClose}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+      {...backdrop}
       className={`m-auto max-h-[min(88dvh,46rem)] ${wide ? 'w-[min(40rem,calc(100vw-1.5rem))]' : 'w-[min(32rem,calc(100vw-1.5rem))]'} overflow-hidden rounded-3xl border border-line-strong bg-panel-solid p-0 text-fg shadow-2xl shadow-black/70 backdrop:bg-black/60 open:motion-safe:animate-slide-up`}
     >
       {open && <div className="flex max-h-[inherit] flex-col">{children}</div>}

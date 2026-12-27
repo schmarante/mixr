@@ -31,6 +31,8 @@ export function OverflowMenu({ label, items, size = 'sm' }: { label: string; ite
       e.preventDefault();
       btns[(i - 1 + btns.length) % btns.length]?.focus();
     } else if (e.key === 'Tab') {
+      // Fokus zurück zum Auslöser – Tab geht dann von dort aus weiter statt ans Seitenende
+      anchorRef.current?.focus({ preventScroll: true });
       setOpen(false);
     }
   };
@@ -52,7 +54,7 @@ export function OverflowMenu({ label, items, size = 'sm' }: { label: string; ite
         <MoreIcon size={size === 'xs' ? 14 : 18} />
       </IconButton>
       <Popover open={open} onClose={() => setOpen(false)} anchorRef={anchorRef} label={label} role="menu" align="end">
-        <div ref={listRef} onKeyDown={onKeyDown} className="flex min-w-52 flex-col p-1.5" data-keep-space>
+        <div ref={listRef} onKeyDown={onKeyDown} className="flex min-h-0 min-w-52 flex-col overflow-y-auto overscroll-contain p-1.5" data-keep-space>
           {items.map((item) => (
             <button
               key={item.id}
@@ -61,10 +63,12 @@ export function OverflowMenu({ label, items, size = 'sm' }: { label: string; ite
               disabled={item.disabled}
               onClick={() => {
                 setOpen(false);
+                // vor der Aktion: öffnet sie einen Dialog, kehrt der Fokus danach hierher zurück
+                anchorRef.current?.focus({ preventScroll: true });
                 item.onSelect();
               }}
               className={cx(
-                'flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition-colors disabled:opacity-35',
+                'flex shrink-0 items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition-colors disabled:opacity-35',
                 item.danger ? 'text-danger hover:bg-danger-soft focus-visible:bg-danger-soft' : 'text-fg hover:bg-hover focus-visible:bg-hover',
               )}
             >

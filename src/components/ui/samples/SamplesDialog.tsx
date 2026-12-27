@@ -2,6 +2,7 @@ import { useStore } from '@nanostores/react';
 import { useEffect, useRef } from 'react';
 import { useT } from '../../../i18n/react';
 import { sampleSlots } from '../../../store/userSamples';
+import { useBackdropClose } from '../hooks/useBackdropClose';
 import { stopPreview } from '../lib/audioPreview';
 import { cx } from '../lib/cx';
 import { fileDragActive } from '../lib/importFlow';
@@ -39,6 +40,7 @@ export function SamplesDialog() {
 
   const close = () => samplesDialogOpen.set(false);
 
+  const backdrop = useBackdropClose(close);
   return (
     <dialog
       ref={ref}
@@ -46,9 +48,7 @@ export function SamplesDialog() {
       aria-describedby="samples-desc"
       onClose={close}
       onCancel={close}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) close();
-      }}
+      {...backdrop}
       className="m-auto max-h-[min(90dvh,54rem)] w-[min(64rem,calc(100vw-1.5rem))] overflow-hidden rounded-3xl border border-line-strong bg-panel-solid p-0 text-fg shadow-2xl shadow-black/70 backdrop:bg-black/60 open:motion-safe:animate-slide-up"
     >
       {open && (
